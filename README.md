@@ -15,13 +15,11 @@ health service.
 
 The following tests were run locally on 2026-12-20:
 
-- Linux 6.18.58.1-microsoft-standard-WSL2, x86_64
-- AMD Ryzen 5 7500F, 12 visible CPUs
+- Ubuntu Linux 7.0.0-48-generic, x86_64
+- Intel Core i7-6700HQ @ 2.60 GHz, 8 visible CPUs
 - Go 1.27.5
 - Bun 1.5.0
-- 10 workers for 5 seconds
-- 50 workers for 10 seconds
-- 100 workers for 10 seconds
+- 10, 50, and 100 workers for 10 seconds each
 
 The load tester verifies that `Square(7)` returns `49`. It reports only
 successful requests as throughput. CPU and memory values below are for the
@@ -30,21 +28,22 @@ peak resident set size (RSS).
 
 | Server | Workers | Duration | Requests | Failed | Requests/second | Avg CPU % | Peak CPU % | Peak RSS (KiB) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Go | 10 | 5s | 155,152 | 0 | 31,030.21 | — | — | — |
-| Bun 1.5.0 without AOT | 10 | 5s | 106,162 | 0 | 21,232.14 | — | — | — |
-| Bun 1.5.0 with AOT | 10 | 5s | 60,416 | 0 | 12,082.93 | — | — | — |
-| Go | 50 | 10s | 788,493 | 0 | 78,848.37 | — | — | — |
-| Bun 1.5.0 without AOT | 50 | 10s | 235,802 | 0 | 23,579.94 | — | — | — |
-| Bun 1.5.0 with AOT | 50 | 10s | 123,712 | 0 | 12,370.91 | — | — | — |
-| Go | 100 | 10s | 1,002,513 | 1 | 100,250.07 | 208.30 | 265.00 | 18,168 |
-| Bun 1.5.0 without AOT | 100 | 10s | 281,508 | 0 | 28,150.42 | 85.27 | 100.00 | 100,240 |
-| Bun 1.5.0 with AOT | 100 | 10s | 151,756 | 0 | 15,175.41 | 71.54 | 90.60 | 49,340 |
+| Go | 10 | 10s | 337,404 | 0 | 33,740.29 | 159.09 | 203.00 | 17,948 |
+| Bun 1.5.0 without AOT | 10 | 10s | 144,023 | 0 | 14,401.44 | 99.86 | 113.00 | 107,900 |
+| Bun 1.5.0 with AOT | 10 | 10s | 81,953 | 0 | 8,195.21 | 72.43 | 90.60 | 51,036 |
+| Go | 50 | 10s | 573,707 | 0 | 57,370.19 | 201.45 | 258.00 | 18,544 |
+| Bun 1.5.0 without AOT | 50 | 10s | 146,661 | 0 | 14,665.82 | 100.32 | 114.00 | 106,432 |
+| Bun 1.5.0 with AOT | 50 | 10s | 83,365 | 0 | 8,336.41 | 72.38 | 90.50 | 51,008 |
+| Go | 100 | 10s | 613,069 | 0 | 61,305.18 | 208.48 | 264.00 | 18,340 |
+| Bun 1.5.0 without AOT | 100 | 10s | 148,660 | 0 | 14,865.71 | 101.21 | 114.00 | 108,872 |
+| Bun 1.5.0 with AOT | 100 | 10s | 82,717 | 0 | 8,271.56 | 72.95 | 90.60 | 51,328 |
 
-In this environment, Bun without AOT reached 68.4% of Go throughput with
-10 workers and 29.9% with 50 workers. Bun with AOT reached 38.9% and 15.7%
-of Go throughput for the same scenarios.
+In this environment, Bun without AOT reached 42.7%, 25.6%, and 24.2% of Go
+throughput with 10, 50, and 100 workers, respectively. Bun with AOT reached
+24.3%, 14.5%, and 13.5% for the same scenarios.
 
-The AOT executable was slower than Bun's source-runtime JIT in both tests.
+The AOT executable was slower than Bun's source-runtime JIT at all three worker
+counts.
 Bun 1.5.0 describes AOT compilation as experimental and targets startup and
 memory improvements; it does not make `@grpc/grpc-js` a native gRPC
 implementation. Results vary by CPU, load, and runtime conditions, so run
@@ -106,7 +105,7 @@ go run ./grpc-server
 In terminal 2:
 
 ```bash
-go run ./grpc-load -workers=10 -duration=5s
+go run ./grpc-load -workers=10 -duration=10s
 go run ./grpc-load -workers=50 -duration=10s
 go run ./grpc-load -workers=100 -duration=10s
 ```
@@ -125,7 +124,7 @@ bun run start
 In terminal 2, from the repository root:
 
 ```bash
-go run ./grpc-load -workers=10 -duration=5s
+go run ./grpc-load -workers=10 -duration=10s
 go run ./grpc-load -workers=50 -duration=10s
 go run ./grpc-load -workers=100 -duration=10s
 ```
@@ -150,7 +149,7 @@ Run it in terminal 1:
 In terminal 2, from the repository root:
 
 ```bash
-go run ./grpc-load -workers=10 -duration=5s
+go run ./grpc-load -workers=10 -duration=10s
 go run ./grpc-load -workers=50 -duration=10s
 go run ./grpc-load -workers=100 -duration=10s
 ```
