@@ -1,0 +1,43 @@
+# Compiled binaries and build output
+/dist/
+/build/
+/target/
+/grpc-server/dist/
+/grpc-load/grpc-load
+/grpc-server-ts/dist/
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.o
+*.out
+*.test
+
+# JavaScript / TypeScript dependencies and generated output
+**/node_modules/
+**/.bun/
+**/coverage/
+**/.nyc_output/
+*.tsbuildinfo
+
+# Generated protobuf and gRPC code
+*.pb.go
+*_grpc.pb.go
+*_pb.js
+*_pb.d.ts
+
+# Logs, caches, and temporary files
+*.log
+*.tmp
+*.swp
+*.swo
+.cache/
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
