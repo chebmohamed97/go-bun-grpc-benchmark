@@ -21,6 +21,7 @@ The following tests were run locally on 2026-12-20:
 - Bun 1.5.0
 - 10 workers for 5 seconds
 - 50 workers for 10 seconds
+- 100 workers for 10 seconds
 
 The load tester verifies that `Square(7)` returns `49`. It reports only
 successful requests as throughput.
@@ -33,6 +34,9 @@ successful requests as throughput.
 | Go | 50 | 10s | 788,493 | 0 | 78,848.37 |
 | Bun 1.5.0 without AOT | 50 | 10s | 235,802 | 0 | 23,579.94 |
 | Bun 1.5.0 with AOT | 50 | 10s | 123,712 | 0 | 12,370.91 |
+| Go | 100 | 10s | 1,007,246 | 0 | 100,720.44 |
+| Bun 1.5.0 without AOT | 100 | 10s | 296,116 | 4 | 29,610.96 |
+| Bun 1.5.0 with AOT | 100 | 10s | 160,862 | 0 | 16,085.96 |
 
 In this environment, Bun without AOT reached 68.4% of Go throughput with
 10 workers and 29.9% with 50 workers. Bun with AOT reached 38.9% and 15.7%
@@ -77,6 +81,7 @@ In terminal 2:
 ```bash
 go run ./grpc-load -workers=10 -duration=5s
 go run ./grpc-load -workers=50 -duration=10s
+go run ./grpc-load -workers=100 -duration=10s
 ```
 
 Stop the Go server with Ctrl+C before starting another server.
@@ -95,6 +100,7 @@ In terminal 2, from the repository root:
 ```bash
 go run ./grpc-load -workers=10 -duration=5s
 go run ./grpc-load -workers=50 -duration=10s
+go run ./grpc-load -workers=100 -duration=10s
 ```
 
 Stop the Bun server with Ctrl+C before starting another server.
@@ -119,6 +125,7 @@ In terminal 2, from the repository root:
 ```bash
 go run ./grpc-load -workers=10 -duration=5s
 go run ./grpc-load -workers=50 -duration=10s
+go run ./grpc-load -workers=100 -duration=10s
 ```
 
 The AOT build embeds `proto/compute.proto`, so the executable does not need
