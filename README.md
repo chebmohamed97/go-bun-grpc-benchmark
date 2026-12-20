@@ -1,0 +1,139 @@
+# gRPC Compute Benchmark
+
+This repository compares three implementations of the same gRPC `Compute.Square`
+RPC:
+
+- Go server: `grpc-server/`
+- TypeScript server run by Bun's JIT runtime: `grpc-server-ts/`
+- TypeScript server compiled ahead of time by Bun 1.5.0: `grpc-server-ts/dist/grpc-server-ts`
+
+The RPC accepts an `int64` and returns its square. The shared contract is
+defined in `proto/compute.proto`. Each server also exposes the standard gRPC
+health service.
+
+## Benchmark results
+
+The following tests were run locally on 2026-12-20:
+
+- Linux 6.18.58.1-microsoft-standard-WSL2, x86_64
+- AMD Ryzen 5 7500F, 12 visible CPUs
+- Go 1.27.5
+- Bun 1.5.0
+- 10 workers for 5 seconds
+- 50 workers for 10 seconds
+
+The load tester verifies that `Square(7)` returns `49`. It reports only
+successful requests as throughput.
+
+| Server | Workers | Duration | Requests | Failed | Requests/second |
+|---|---:|---:|---:|---:|---:|
+| Go | 10 | 5s | 155,152 | 0 | 31,030.21 |
+| Bun 1.5.0 without AOT | 10 | 5s | 106,162 | 0 | 21,232.14 |
+| Bun 1.5.0 with AOT | 10 | 5s | 60,416 | 0 | 12,082.93 |
+| Go | 50 | 10s | 788,493 | 0 | 78,848.37 |
+| Bun 1.5.0 without AOT | 50 | 10s | 235,802 | 0 | 23,579.94 |
+| Bun 1.5.0 with AOT | 50 | 10s | 123,712 | 0 | 12,370.91 |
+
+In this environment, Bun without AOT reached 68.4% of Go throughput with
+10 workers and 29.9% with 50 workers. Bun with AOT reached 38.9% and 15.7%
+of Go throughput for the same scenarios.
+
+The AOT executable was slower than Bun's source-runtime JIT in both tests.
+Bun 1.5.0 describes AOT compilation as experimental and targets startup and
+memory improvements; it does not make `@grpc/grpc-js` a native gRPC
+implementation. Results vary by CPU, load, and runtime conditions, so run
+the benchmark on the target machine before drawing production conclusions.
+
+## Run the benchmark
+
+Only one server should listen on port 50051 at a time.
+
+### Prerequisites
+
+- Go 1.27 or later
+- Bun 1.5.0
+
+From the repository root:
+
+```bash
+go mod download
+cd grpc-server-ts
+bun install
+bun run typecheck
+cd ..
+go test ./...
+```
+
+### Run the Go server
+
+In terminal 1:
+
+```bash
+go run ./grpc-server
+```
+
+In terminal 2:
+
+```bash
+go run ./grpc-load -workers=10 -duration=5s
+go run ./grpc-load -workers=50 -duration=10s
+```
+
+Stop the Go server with Ctrl+C before starting another server.
+
+### Run Bun without AOT
+
+In terminal 1:
+
+```bash
+cd grpc-server-ts
+bun run start
+```
+
+In terminal 2, from the repository root:
+
+```bash
+go run ./grpc-load -workers=10 -duration=5s
+go run ./grpc-load -workers=50 -duration=10s
+```
+
+Stop the Bun server with Ctrl+C before starting another server.
+
+### Run Bun with AOT
+
+Build the standalone executable from the repository root:
+
+```bash
+cd grpc-server-ts
+bun run compile
+```
+
+Run it in terminal 1:
+
+```bash
+./dist/grpc-server-ts
+```
+
+In terminal 2, from the repository root:
+
+```bash
+go run ./grpc-load -workers=10 -duration=5s
+go run ./grpc-load -workers=50 -duration=10s
+```
+
+The AOT build embeds `proto/compute.proto`, so the executable does not need
+the source proto file at runtime.
+
+### Load-test options
+
+The load tester accepts bounded options:
+
+```bash
+go run ./grpc-load -workers=50 -duration=10s
+```
+
+- `-workers`: concurrent request workers, from 1 to 100
+- `-duration`: test duration, from 1 second to 1 minute
+
+The load tester exits with a non-zero status if any RPC fails or returns an
+unexpected result.

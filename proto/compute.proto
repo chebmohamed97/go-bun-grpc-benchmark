@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package compute;
+
+option go_package = "golang-hello-world/proto;compute";
+
+service Compute {
+  rpc Square(SquareRequest) returns (SquareResponse);
+}
+
+message SquareRequest {
+  int64 value = 1;
+}
+
+message SquareResponse {
+  int64 result = 1;
+}
