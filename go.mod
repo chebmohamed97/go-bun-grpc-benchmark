@@ -1,4 +1,4 @@
-module golang-hello-world
+module go-bun-grpc-benchmark
 
 go 1.27.5
 

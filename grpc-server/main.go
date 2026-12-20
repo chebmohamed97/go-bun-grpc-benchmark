@@ -9,7 +9,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	computeapi "golang-hello-world/proto"
+	computeapi "go-bun-grpc-benchmark/proto"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/health"

@@ -60,6 +60,12 @@ peak resident memory (RSS) after the throughput result. The script requires
 `ps` and a working Go toolchain. Set `LOAD_TESTER` to a prebuilt load-tester
 binary when Go is not available:
 
+Build the Go server binary first when using the resource-sampling command:
+
+```bash
+go build -o grpc-server/dist ./grpc-server
+```
+
 ```bash
 WORKERS=100 DURATION=10s ./scripts/benchmark-resources.sh -- ./grpc-server/dist
 

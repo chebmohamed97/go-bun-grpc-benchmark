@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package compute;
 
-option go_package = "golang-hello-world/proto;compute";
+option go_package = "go-bun-grpc-benchmark/proto;compute";
 
 service Compute {
   rpc Square(SquareRequest) returns (SquareResponse);
