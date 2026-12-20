@@ -11,6 +11,23 @@ The RPC accepts an `int64` and returns its square. The shared contract is
 defined in `proto/compute.proto`. Each server also exposes the standard gRPC
 health service.
 
+## Results and conclusions
+
+The Go server delivered the highest throughput on both machines and scaled
+best as concurrency increased. Bun's JIT runtime was consistently faster than
+the Bun AOT executable, while the AOT executable used substantially less
+memory on the Intel machine (about 51 MiB RSS versus about 106–109 MiB for
+JIT). The JIT runtime reached roughly 24–43% of Go's throughput on the Intel
+machine and 28–68% on the Ryzen machine, depending on worker count.
+
+The Intel machine produced lower throughput than the Ryzen machine, as
+expected from the different hardware and runtime conditions. On the Intel
+machine, Go used about 18 MiB RSS and Bun AOT about 51 MiB, but CPU usage was
+higher for Go at peak concurrency. These results indicate that Go is the best
+choice here for maximum gRPC throughput, while Bun AOT may be useful when
+reducing Bun's memory footprint matters more than throughput. The benchmarks
+are machine-specific and should be rerun on the intended deployment hardware.
+
 ## Benchmark results — AMD Ryzen 5 7500F
 
 The following tests were run locally on 2026-12-20:
