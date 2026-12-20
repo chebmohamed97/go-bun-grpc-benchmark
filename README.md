@@ -3,7 +3,7 @@
 This repository compares three implementations of the same gRPC `Compute.Square`
 RPC:
 
-- Go server: `grpc-server/`
+- Go server: `grpc-server-go/`
 - TypeScript server run by Bun's JIT runtime: `grpc-server-ts/`
 - TypeScript server compiled ahead of time by Bun 1.5.0: `grpc-server-ts/dist/grpc-server-ts`
 
@@ -118,14 +118,14 @@ binary when Go is not available:
 Build the Go server binary first when using the resource-sampling command:
 
 ```bash
-go build -o grpc-server/dist ./grpc-server
+go build -o grpc-server-go/dist ./grpc-server-go
 ```
 
 ```bash
-WORKERS=100 DURATION=10s ./scripts/benchmark-resources.sh -- ./grpc-server/dist
+WORKERS=100 DURATION=10s ./scripts/benchmark-resources.sh -- ./grpc-server-go/dist
 
 LOAD_TESTER=./grpc-load/grpc-load WORKERS=100 DURATION=10s \
-  ./scripts/benchmark-resources.sh -- ./grpc-server/dist
+  ./scripts/benchmark-resources.sh -- ./grpc-server-go/dist
 ```
 
 For Bun, pass the desired server command instead:
@@ -155,7 +155,7 @@ go test ./...
 In terminal 1:
 
 ```bash
-go run ./grpc-server
+go run ./grpc-server-go
 ```
 
 In terminal 2:
