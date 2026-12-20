@@ -24,19 +24,21 @@ The following tests were run locally on 2026-12-20:
 - 100 workers for 10 seconds
 
 The load tester verifies that `Square(7)` returns `49`. It reports only
-successful requests as throughput.
+successful requests as throughput. CPU and memory values below are for the
+server process: CPU is the sampled average and peak percentage, and memory is
+peak resident set size (RSS).
 
-| Server | Workers | Duration | Requests | Failed | Requests/second |
-|---|---:|---:|---:|---:|---:|
-| Go | 10 | 5s | 155,152 | 0 | 31,030.21 |
-| Bun 1.5.0 without AOT | 10 | 5s | 106,162 | 0 | 21,232.14 |
-| Bun 1.5.0 with AOT | 10 | 5s | 60,416 | 0 | 12,082.93 |
-| Go | 50 | 10s | 788,493 | 0 | 78,848.37 |
-| Bun 1.5.0 without AOT | 50 | 10s | 235,802 | 0 | 23,579.94 |
-| Bun 1.5.0 with AOT | 50 | 10s | 123,712 | 0 | 12,370.91 |
-| Go | 100 | 10s | 1,007,246 | 0 | 100,720.44 |
-| Bun 1.5.0 without AOT | 100 | 10s | 296,116 | 4 | 29,610.96 |
-| Bun 1.5.0 with AOT | 100 | 10s | 160,862 | 0 | 16,085.96 |
+| Server | Workers | Duration | Requests | Failed | Requests/second | Avg CPU % | Peak CPU % | Peak RSS (KiB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Go | 10 | 5s | 155,152 | 0 | 31,030.21 | — | — | — |
+| Bun 1.5.0 without AOT | 10 | 5s | 106,162 | 0 | 21,232.14 | — | — | — |
+| Bun 1.5.0 with AOT | 10 | 5s | 60,416 | 0 | 12,082.93 | — | — | — |
+| Go | 50 | 10s | 788,493 | 0 | 78,848.37 | — | — | — |
+| Bun 1.5.0 without AOT | 50 | 10s | 235,802 | 0 | 23,579.94 | — | — | — |
+| Bun 1.5.0 with AOT | 50 | 10s | 123,712 | 0 | 12,370.91 | — | — | — |
+| Go | 100 | 10s | 1,002,513 | 1 | 100,250.07 | 208.30 | 265.00 | 18,168 |
+| Bun 1.5.0 without AOT | 100 | 10s | 281,508 | 0 | 28,150.42 | 85.27 | 100.00 | 100,240 |
+| Bun 1.5.0 with AOT | 100 | 10s | 151,756 | 0 | 15,175.41 | 71.54 | 90.60 | 49,340 |
 
 In this environment, Bun without AOT reached 68.4% of Go throughput with
 10 workers and 29.9% with 50 workers. Bun with AOT reached 38.9% and 15.7%
