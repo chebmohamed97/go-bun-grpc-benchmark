@@ -52,6 +52,25 @@ the benchmark on the target machine before drawing production conclusions.
 
 Only one server should listen on port 50051 at a time.
 
+To record server CPU and memory while running a load test, use
+`scripts/benchmark-resources.sh`. It prints average and peak CPU usage plus
+peak resident memory (RSS) after the throughput result. The script requires
+`ps` and a working Go toolchain. Set `LOAD_TESTER` to a prebuilt load-tester
+binary when Go is not available:
+
+```bash
+WORKERS=100 DURATION=10s ./scripts/benchmark-resources.sh -- ./grpc-server/dist
+
+LOAD_TESTER=./grpc-load/grpc-load WORKERS=100 DURATION=10s \
+  ./scripts/benchmark-resources.sh -- ./grpc-server/dist
+```
+
+For Bun, pass the desired server command instead:
+
+```bash
+WORKERS=100 DURATION=10s ./scripts/benchmark-resources.sh -- ./grpc-server-ts/dist/grpc-server-ts
+```
+
 ### Prerequisites
 
 - Go 1.27 or later
