@@ -1,7 +1,9 @@
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
 import * as health from "grpc-health-check";
-import computeProtoPath from "../../proto/compute.proto" with { type: "file" };
+import { fileURLToPath } from "node:url";
+
+const computeProtoPath = fileURLToPath(new URL("../../proto/compute.proto", import.meta.url));
 
 const packageDefinition = protoLoader.loadSync(computeProtoPath, {
   keepCase: false,

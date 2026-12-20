@@ -4,6 +4,7 @@ This repository compares three implementations of the same gRPC `Compute.Square`
 RPC:
 
 - Go server: `grpc-server-go/`
+- TypeScript server run by Node.js: `grpc-server-ts/`
 - TypeScript server run by Bun's JIT runtime: `grpc-server-ts/`
 - TypeScript server compiled ahead of time by Bun 1.5.0: `grpc-server-ts/dist/grpc-server-ts`
 
@@ -36,6 +37,7 @@ The following tests were run locally on 2026-12-20:
 - AMD Ryzen 5 7500F, 12 visible CPUs
 - Go 1.27.5
 - Bun 1.5.0
+- Node.js 22.6 or later
 - 10 workers for 5 seconds
 - 50 workers for 10 seconds
 - 100 workers for 10 seconds
@@ -93,10 +95,23 @@ peak resident set size (RSS).
 | Go | 100 | 10s | 613,069 | 0 | 61,305.18 | 208.48 | 264.00 | 18,340 |
 | Bun 1.5.0 without AOT | 100 | 10s | 148,660 | 0 | 14,865.71 | 101.21 | 114.00 | 108,872 |
 | Bun 1.5.0 with AOT | 100 | 10s | 82,717 | 0 | 8,271.56 | 72.95 | 90.60 | 51,328 |
+| Node.js 26.15.1 | 10 | 10s | 103,428 | 0 | 10,342.08 | 93.49 | 107.00 | 212,284 |
+| Node.js 26.15.1 | 50 | 10s | 143,105 | 0 | 14,309.85 | 97.49 | 111.00 | 218,980 |
+| Node.js 26.15.1 | 100 | 10s | 149,850 | 0 | 14,984.54 | 100.08 | 114.00 | 222,636 |
 
 In this environment, Bun without AOT reached 42.7%, 25.6%, and 24.2% of Go
 throughput with 10, 50, and 100 workers, respectively. Bun with AOT reached
 24.3%, 14.5%, and 13.5% for the same scenarios.
+Node.js reached 30.6%, 24.9%, and 24.4% of Go throughput for the same worker
+counts. Compared with Bun JIT, Node.js throughput was 28.2% lower at 10
+workers, 2.4% lower at 50, and 0.8% higher at 100. Node.js used about twice
+Bun JIT's peak RSS at each worker count (212–223 MiB versus 105–106 MiB), with
+slightly lower average CPU usage. Compared with Bun AOT, Node.js was 26% to
+81% faster, while using about 4.2 times more peak RSS. Go remained 3.3 to 4.1
+times faster than Node.js and used about one twelfth its peak RSS. The Node.js
+server used the same TypeScript source and `@grpc/grpc-js` implementation as
+the Bun runs. Node.js CPU and memory figures were sampled with
+`scripts/benchmark-resources.sh` during these runs.
 
 The AOT executable was slower than Bun's source-runtime JIT at all three worker
 counts.
@@ -186,6 +201,19 @@ go run ./grpc-load -workers=100 -duration=10s
 ```
 
 Stop the Bun server with Ctrl+C before starting another server.
+
+### Run Node.js
+
+Node.js 22.6 or later is required for native TypeScript type stripping. In terminal 1:
+
+```bash
+cd grpc-server-ts
+GRPC_ADDR=0.0.0.0:50051 node --experimental-strip-types src/server.ts
+```
+
+In terminal 2, run the same Go load tester commands shown above. Stop the Node.js
+server with Ctrl+C before starting another server. The Node.js and Bun runs use
+the same TypeScript implementation and gRPC library, so this compares runtimes.
 
 ### Run Bun with AOT
 
